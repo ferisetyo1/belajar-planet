@@ -16,14 +16,14 @@ const PLANETS = [
 const PLANETS_ONLY = PLANETS.filter((p) => p.order > 0);
 
 const TRAITS = [
-  { q: "Planet mana yang punya cincin?", answer: "saturnus" },
-  { q: "Planet mana yang warnanya merah?", answer: "mars" },
-  { q: "Planet mana yang paling besar?", answer: "jupiter" },
-  { q: "Planet mana yang paling dekat Matahari?", answer: "merkurius" },
-  { q: "Planet mana tempat kita tinggal?", answer: "bumi" },
-  { q: "Planet mana yang paling panas?", answer: "venus" },
-  { q: "Planet mana yang berputar miring?", answer: "uranus" },
-  { q: "Planet mana yang anginnya paling kencang?", answer: "neptunus" },
+  { key: "t-1", q: "Planet mana yang punya cincin?", answer: "saturnus" },
+  { key: "t-2", q: "Planet mana yang warnanya merah?", answer: "mars" },
+  { key: "t-3", q: "Planet mana yang paling besar?", answer: "jupiter" },
+  { key: "t-4", q: "Planet mana yang paling dekat Matahari?", answer: "merkurius" },
+  { key: "t-5", q: "Planet mana tempat kita tinggal?", answer: "bumi" },
+  { key: "t-6", q: "Planet mana yang paling panas?", answer: "venus" },
+  { key: "t-7", q: "Planet mana yang berputar miring?", answer: "uranus" },
+  { key: "t-8", q: "Planet mana yang anginnya paling kencang?", answer: "neptunus" },
 ];
 
 const CLIPS = {
@@ -32,10 +32,15 @@ const CLIPS = {
   good1: "assets/audio/good1.mp3",
   good2: "assets/audio/good2.mp3",
   good3: "assets/audio/good3.mp3",
+  "q-find": "assets/audio/q-find.mp3",
+  "q-order": "assets/audio/q-order.mp3",
 };
 PLANETS.forEach((p) => {
   CLIPS["p-" + p.id] = `assets/audio/p-${p.id}.mp3`;
   CLIPS["f-" + p.id] = `assets/audio/f-${p.id}.mp3`;
+});
+TRAITS.forEach((t) => {
+  CLIPS[t.key] = `assets/audio/${t.key}.mp3`;
 });
 
 const STORE_KEY = "kenalan-planet-v1";
@@ -124,7 +129,7 @@ function speakText(text) {
   speechSynthesis.speak(utter);
 }
 
-/* Clip first (swap the mp3s in /assets/audio), Web Speech as fallback. */
+/* Clip first (swap the wav clips in /assets/audio), Web Speech as fallback. */
 function say(key, text) {
   if (!unlocked) return;
   player.onended = null;
@@ -311,7 +316,8 @@ function optionButton(p, onPick) {
 
 function startFind() {
   openSheet("Planet mana?", "Dengarkan Astro, lalu pilih planet yang benar.", "Ketuk satu gambar.");
-  roundFind();
+  say("q-find", "Dengarkan Astro, lalu pilih planet yang benar.");
+  window.setTimeout(roundFind, 1900);
 }
 
 function roundFind() {
@@ -404,7 +410,7 @@ function roundOrder() {
   shuffle(answer).forEach((p) => tray.append(chipFor(p)));
 
   el.sheetBody.append(slots, tray);
-  say(null, "Geser planet ke kotak. Mulai dari yang paling dekat Matahari.");
+  say("q-order", "Geser planet ke kotak. Mulai dari yang paling dekat Matahari.");
 }
 
 function chipFor(p) {
@@ -563,7 +569,7 @@ function roundTrait() {
     }));
   });
   el.sheetBody.append(grid);
-  say(null, item.q);
+  say(item.key, item.q);
 }
 
 /* ---------- wiring ---------- */

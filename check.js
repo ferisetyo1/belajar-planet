@@ -34,10 +34,15 @@ for (const p of planets) {
 }
 for (let order = 1; order <= 8; order++) assert.ok(seen.has(order), `urutan ${order} hilang`);
 
-// Audio: every planet has a name clip + a fact clip, plus the shared clips.
+// Audio: every planet has a name clip + a fact clip, every trait question has one too.
 const audio = join(root, "assets", "audio");
-const keys = ["welcome", "retry", "good1", "good2", "good3"];
+const TRAITS = grab("TRAITS");
+const keys = ["welcome", "retry", "good1", "good2", "good3", "q-find", "q-order"];
 for (const p of PLANETS) keys.push(`p-${p.id}`, `f-${p.id}`);
+for (const t of TRAITS) {
+  assert.ok(t.key && t.q && t.answer, `pertanyaan ciri tidak lengkap: ${JSON.stringify(t)}`);
+  keys.push(t.key);
+}
 for (const key of keys) {
   const file = join(audio, `${key}.mp3`);
   assert.ok(existsSync(file), `audio hilang: assets/audio/${key}.mp3`);
@@ -46,7 +51,8 @@ for (const key of keys) {
 
 // CLIPS in game.js must use the same paths, otherwise the game silently falls back to speech.
 assert.ok(src.includes("assets/audio/p-") && src.includes("assets/audio/f-"), "CLIPS tidak memakai clip planet");
-for (const key of ["welcome", "retry", "good1", "good2", "good3"]) {
+assert.ok(src.includes("assets/audio/${t.key}.mp3"), "CLIPS tidak memakai clip pertanyaan");
+for (const key of ["welcome", "retry", "good1", "good2", "good3", "q-find", "q-order"]) {
   assert.ok(src.includes(`assets/audio/${key}.mp3"`), `CLIPS tidak memakai ${key}`);
 }
 

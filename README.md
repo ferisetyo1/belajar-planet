@@ -12,7 +12,7 @@ Web statis, vanilla HTML/CSS/JS, tanpa framework, tanpa backend, tanpa akun.
 
 ```bash
 npm start        # http://localhost:4173
-npm run check    # cek data 9 kartu + 23 klip audio
+npm run check    # cek data 9 kartu + 33 klip audio
 ```
 
 Audio diambil lewat `fetch`, jadi buka lewat server, bukan `file://`.
@@ -29,17 +29,28 @@ Audio diambil lewat `fetch`, jadi buka lewat server, bukan `file://`.
 
 ## Audio
 
-Default-nya **Web Speech API** (`id-ID`). Kalau klip tersedia di `assets/audio/`, klip itu yang diputar
-dan Web Speech jadi cadangan — jadi klip bisa diganti tanpa mengubah kode.
+Semua klip dibuat lewat endpoint TTS OpenAI-compatible (model `google-tts/id`, suara Indonesia),
+lalu disimpan di `assets/audio/`. Game memutar klip itu kalau ada; kalau klip hilang, **Web Speech API**
+(`id-ID`) jadi cadangan. Jadi klip bisa diganti tanpa mengubah kode, dan tidak ada panggilan ke layanan
+luar saat bermain.
 
 | Berkas | Isi |
 | --- | --- |
 | `assets/audio/p-*.mp3` | nama planet |
 | `assets/audio/f-*.mp3` | fakta planet |
-| `assets/audio/{welcome,retry,good1,good2,good3}.mp3` | sapaan, coba lagi, pujian |
+| `assets/audio/t-1..8.mp3` | pertanyaan warna & cincin |
+| `assets/audio/{welcome,retry,good1,good2,good3,q-find,q-order}.mp3` | sapaan, coba lagi, pujian, instruksi |
 
-Klip dibuat dengan `python tools/make-audio.py` (edge-tts, suara `id-ID-GadisNeural`). Tidak ada audio
-sebelum interaksi pertama: suara baru aktif setelah ketukan atau tombol pertama.
+Regenerate (token tidak disimpan di repo):
+
+```bash
+$env:TTS_KEY="<bearer token>"          # PowerShell
+node tools/make-audio.mjs              # tambah --force untuk menimpa semua
+# TTS_URL / TTS_MODEL bisa diganti lewat env, default:
+#   http://localhost:20128/v1/audio/speech , google-tts/id
+```
+
+Tidak ada audio sebelum interaksi pertama: suara baru aktif setelah ketukan atau tombol pertama.
 
 ## Berkas
 
@@ -52,7 +63,7 @@ sebelum interaksi pertama: suara baru aktif setelah ketukan atau tombol pertama.
 | `serve.js` | server statis tanpa dependensi (port 4173) |
 | `design/kenalan-planet.fig` | desain FigCraft (frame desktop 1280 & mobile 390) |
 | `design/shot-*.png` | screenshot desktop & mobile |
-| `tools/make-audio.py` | pembuat klip audio |
+| `tools/make-audio.mjs` | pembuat klip audio (endpoint TTS OpenAI-compatible) |
 
 ## Catatan
 
