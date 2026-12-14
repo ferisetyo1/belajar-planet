@@ -45,10 +45,14 @@ Regenerate (token tidak disimpan di repo):
 
 ```bash
 $env:TTS_KEY="<bearer token>"          # PowerShell
-node tools/make-audio.mjs              # tambah --force untuk menimpa semua
+node tools/make-audio.mjs --force --child   # --child: pitch naik 1.22x, tempo tetap
 # TTS_URL / TTS_MODEL bisa diganti lewat env, default:
 #   http://localhost:20128/v1/audio/speech , google-tts/id
 ```
+
+`--child` memakai ffmpeg (`asetrate=24000*1.22, aresample, atempo=1/1.22`): suara TTS dewasa dinaikkan
+sekitar 3,5 semitone supaya terdengar seperti anak, durasi tetap sama. Tanpa `--child`, klip memakai suara
+TTS apa adanya. Ubah angka `1.22` (dan `0.8197` = 1/1.22) kalau ingin lebih atau kurang nyaring.
 
 Tidak ada audio sebelum interaksi pertama: suara baru aktif setelah ketukan atau tombol pertama.
 

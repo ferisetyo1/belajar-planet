@@ -9,7 +9,7 @@
  * Usage: $env:TTS_KEY="..."; node tools/make-audio.mjs [--force]
  * Clips are optional: game.js falls back to Web Speech (id-ID) when a clip is missing.
  */
-import { writeFile, mkdir } from "node:fs/promises";
+import { writeFile, mkdir, rename } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -61,6 +61,9 @@ TRAITS.forEach((text, i) => { CLIPS[`t-${i + 1}`] = text; });
 
 await mkdir(OUT, { recursive: true });
 const force = process.argv.includes("--force");
+// --child: naikkan pitch 1.22x tanpa mengubah tempo, supaya terdengar seperti anak.
+const child = process.argv.includes("--child");
+const { spawnSync } = await import("node:child_process");
 const keys = Object.keys(CLIPS);
 
 for (const key of keys) {
@@ -79,6 +82,12 @@ for (const key of keys) {
   if (body.length < 2048) throw new Error(`${key}: audio terlalu kecil (${body.length} bytes)`);
   await writeFile(file, body);
   console.log(`${key}.mp3`, body.length, "bytes");
+  if (child) {
+    const shifted = `${file}.child.mp3`;
+    const ff = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", file, "-af", "asetrate=24000*1.22,aresample=24000,atempo=0.8197", "-ac", "1", "-b:a", "96k", shifted], { encoding: "utf8" });
+    if (ff.status !== 0) throw new Error(`${key}: ffmpeg gagal, ${ff.stderr || ff.error}`);
+    await rename(shifted, file);
+  }
   await new Promise((r) => setTimeout(r, 250));
 }
 console.log(`done — ${keys.length} clips dari ${MODEL}`);
